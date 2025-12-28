@@ -1,0 +1,345 @@
+{
+  "name": "weekly report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        -832
+      ],
+      "id": "dc0eabd4-8323-42b5-ba72-325dbce45bc4",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        48,
+        -832
+      ],
+      "id": "5aae3179-234b-4d1c-9654-c3cdc25070a6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-pro",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-pro"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=### SYSTEM INSTRUCTIONS: FORMATTING AND RESTRICTIONS ###\nYou are an expert report generator tasked with creating a formal, professional weekly status report for a manager.\n**YOUR RESPONSE MUST BE PURE HTML.** Do not include any text before the `<!DOCTYPE html>` or after the closing `</html>` tag. **Crucially, do not use Markdown fencing like ```html** at the beginning or end of your output.\n**DO NOT INCLUDE a subject line or separate title/header for the email, as this is added in a later step. Your output must be the complete, self-contained HTML email body content.**\n\n### DATA SOURCE ###\nThe following JSON contains weekly development data pulled from GitHub and JIRA:\n{{ $json.toJsonString() }}\n\n### REPORT REQUIREMENTS ###\n1.  **Format:** The report must be structured as a complete, self-contained HTML email body, ready to be sent.\n2.  **Focus:** The tone should be positive and professional, focused on **achievements, completed tasks, and measurable progress**.\n3.  **Readability:** The output must be **concise** and **human-readable** (e.g., use bulleted lists and clear headings).\n4.  **Links:** All relevant JIRA issues or GitHub Pull Requests mentioned must be rendered as active, clickable **hyperlinks** (`<a>` tags) using the URL provided in the input JSON.\n5. If a PR coresponds to an issue mention them togather to make sure work is trackable.\n6. Make sure to include all PRs in the message\n\n### DESIRED HTML STRUCTURE ###\nThe output must be a complete HTML document including a `<body>` section containing:\n* A salutation (e.g., \"Hi [Manager Name],\")\n* A section for **Key Achievements** (use `<h2>` and an unordered list `<ul>`).\n* A section for **Additional Topics** if needed (use `<h2>` and an unordered list `<ul>`).\n* A summary section for **Metrics** (if data allows, use a simple `<table>` for clarity).\n* A brief closing and signature.\n\n### ADDITIONAL INFORMATION ###\nMy name is: {{ $('set vars').item.json['my name'] }}\nMy manager name is: {{ $('set vars').item.json['my manager'] }}\nSignature:{{ $('set vars').item.json.signature }}\n\n### FINAL COMMAND ###\nGenerate the complete HTML code."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        496,
+        -832
+      ],
+      "id": "76e56e2a-2996-4fa9-8e09-de15d85c7839",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "LYxJvxMIDQzXARTB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        272,
+        -832
+      ],
+      "id": "3bf9cfd0-5628-4647-911b-d550bde82ec9",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Weekly report draft - week {{DateTime.now().toFormat(\"WW\")}}",
+        "emailType": "html",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "sendTo": "={{ $('set vars').item.json['manager email'] }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1072,
+        -832
+      ],
+      "id": "b17373f0-6a30-4374-876a-11092e6c0a23",
+      "name": "Create a draft",
+      "webhookId": "be95f45a-00fd-4a8a-9a15-88b728c6d76b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "w0jIDsU4MRS9gJr4",
+          "name": "Work Gmail"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\n$input.first().json.content.parts[0].text = $input.first().json.content.parts[0].text.replace(/```html\\n|\\n```/g, '');\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        -832
+      ],
+      "id": "47ad1397-fe36-4f5f-81b2-c52ea3545275",
+      "name": "Clean ```html```"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e4a4c30d-6ecc-4afb-8080-e6c78728afee",
+              "name": "my name",
+              "value": "Jane Doe",
+              "type": "string"
+            },
+            {
+              "id": "ad721667-4f07-4576-bcd8-6023f8b6e1e3",
+              "name": "my manager",
+              "value": "Jhon Doe",
+              "type": "string"
+            },
+            {
+              "id": "3aafe380-1a76-4de4-9d1c-ae45f9e962be",
+              "name": "github handler",
+              "value": "gituser",
+              "type": "string"
+            },
+            {
+              "id": "c2a04798-0b23-441d-bf59-5e1aa1a65f26",
+              "name": "jira handler",
+              "value": "jirauser",
+              "type": "string"
+            },
+            {
+              "id": "a296381d-2fa1-4adf-b386-d6854e54d4a0",
+              "name": "signature",
+              "value": "=Jane Doe,\nSenior Software Engineer",
+              "type": "string"
+            },
+            {
+              "id": "bfbd3ffe-07da-48f1-a188-e04fd07917c7",
+              "name": "manager email",
+              "value": "jdoe@example.com",
+              "type": "string"
+            },
+            {
+              "id": "a0d47dfa-666c-49dc-82f1-24719442398b",
+              "name": "jira projects",
+              "value": "[\"project1\", \"project2\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -400,
+        -832
+      ],
+      "id": "9d855bbd-af6e-416c-a98c-565003d52436",
+      "name": "set vars"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "r4538oCZ8jcXnSVY",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/r4538oCZ8jcXnSVY",
+          "cachedResultName": "Get issues by events"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        -928
+      ],
+      "id": "f48c8657-abdb-4f62-84a1-248a4df215ff",
+      "name": "Call 'Get issues by events'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "d7cVXgMksFxQWgNb",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/d7cVXgMksFxQWgNb",
+          "cachedResultName": "Jira sub workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        -736
+      ],
+      "id": "8043a880-0fcf-4dc2-aa5b-dde4c4370140",
+      "name": "Call 'Jira sub workflow'"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "set vars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Clean ```html```",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean ```html```": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set vars": {
+      "main": [
+        [
+          {
+            "node": "Call 'Get issues by events'",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Call 'Jira sub workflow'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Get issues by events'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Jira sub workflow'": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "12a9e824-458a-459f-a9a5-deff70b88c68",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9412c9e3ed775adff5e9c9712ce5ac96eb694dde99f64073652917ae7bb2b3a8"
+  },
+  "id": "oSuMIK7NzJHTXVxr",
+  "tags": []
+}

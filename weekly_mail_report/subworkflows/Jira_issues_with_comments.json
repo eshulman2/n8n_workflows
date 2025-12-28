@@ -1,0 +1,290 @@
+{
+  "name": "Jira sub workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "operation": "getAll",
+        "options": {
+          "jql": "=project in ({{ $json['jira projects'].map(item => `\"${item}\"`) }}) AND assignee = {{ $json['jira handler'] }} AND updated >= -7d"
+        }
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        912
+      ],
+      "id": "8049cac0-0257-4630-8e81-68ac78f6725a",
+      "name": "Get my issues from the last 7 days1",
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "naVmGaP0mHpDYb4l",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jiraVersion": "serverPat",
+        "resource": "issueComment",
+        "operation": "getAll",
+        "issueKey": "={{ $json.key }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.jira",
+      "typeVersion": 1,
+      "position": [
+        400,
+        832
+      ],
+      "id": "312228be-bb45-4943-ab80-8cf28d744d76",
+      "name": "Get many comments1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "jiraSoftwareServerPatApi": {
+          "id": "naVmGaP0mHpDYb4l",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        176,
+        912
+      ],
+      "id": "2c3ee7a8-3659-4e62-ac1e-736eb9924386",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a549633c-9a7d-4386-87ca-7a422e130207",
+              "name": "fields.issue_key",
+              "value": "={{ $('Loop Over Items1').item.json.key }}",
+              "type": "string"
+            },
+            {
+              "id": "249ab0bd-9193-40fd-afd1-1023f86b7477",
+              "name": "fields.resolution",
+              "value": "={{ $('Loop Over Items1').item.json.fields.resolution.name }}",
+              "type": "string"
+            },
+            {
+              "id": "a0c3096f-680b-4534-8937-e8af91668e3e",
+              "name": "fields.status",
+              "value": "={{ $('Loop Over Items1').item.json.fields.status.name }}",
+              "type": "string"
+            },
+            {
+              "id": "fa889bf1-1871-4b5a-9c63-2b9ee18c96b4",
+              "name": "fields.description",
+              "value": "={{ $('Loop Over Items1').item.json.fields.description }}",
+              "type": "string"
+            },
+            {
+              "id": "48d66ba5-f668-4409-8fc7-87aa308e7f87",
+              "name": "fields.summary",
+              "value": "={{ $('Loop Over Items1').item.json.fields.summary }}",
+              "type": "string"
+            },
+            {
+              "id": "ee770677-eb5e-4816-ae91-4f7bba660de1",
+              "name": "source",
+              "value": "Jira",
+              "type": "string"
+            },
+            {
+              "id": "f1dc7bcc-c27a-43c8-8b49-9620c1c32545",
+              "name": "fields.issue_url",
+              "value": "=https://issues.redhat.com/browse/{{ $('Loop Over Items1').item.json.key }}",
+              "type": "string"
+            },
+            {
+              "id": "74677c26-00db-4d6a-b701-693a77c2cf41",
+              "name": "type",
+              "value": "jira_issue",
+              "type": "string"
+            },
+            {
+              "id": "c814c784-6e0c-42e8-b774-5b5eb3c1331e",
+              "name": "fields.",
+              "value": "={{ $json }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1072,
+        912
+      ],
+      "id": "59543015-ea7b-40c7-8c7e-951830308861",
+      "name": "Edit Jira Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "135e077b-cdbe-4fdb-9808-9e2faff1ba16",
+              "name": "author",
+              "value": "={{ $json.author.displayName }}",
+              "type": "string"
+            },
+            {
+              "id": "e53d378c-4287-4be0-8b86-ad2e08042184",
+              "name": "body",
+              "value": "={{ $json.body }}",
+              "type": "string"
+            },
+            {
+              "id": "97e41a1f-7928-429b-9057-a50b35bf6368",
+              "name": "created",
+              "value": "={{ $json.created }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        832
+      ],
+      "id": "a7186682-b41a-4405-b9a2-dd24f56cde2a",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "comments",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        848,
+        832
+      ],
+      "id": "9055df21-2905-4ae8-bf08-f9d4736f9e94",
+      "name": "Aggregate2"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -272,
+        912
+      ],
+      "id": "7b06ae0a-d518-4460-beb4-aa8d523f24c2",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get my issues from the last 7 days1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many comments1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get many comments1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Jira Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate2": {
+      "main": [
+        [
+          {
+            "node": "Edit Jira Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get my issues from the last 7 days1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8ab22b8c-9a12-4618-b537-c032df0d3b0d",
+  "meta": {
+    "instanceId": "9412c9e3ed775adff5e9c9712ce5ac96eb694dde99f64073652917ae7bb2b3a8"
+  },
+  "id": "d7cVXgMksFxQWgNb",
+  "tags": []
+}

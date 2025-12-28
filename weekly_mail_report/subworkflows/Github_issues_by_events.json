@@ -1,0 +1,642 @@
+{
+  "name": "Get github issues by events",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.payload.issue.number }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "5fa94402-200c-473c-a73d-126069f11ee1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "payload.issue.number"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "dbb5fce3-cbc3-4ffc-aaec-eb75f19306a8",
+                    "leftValue": "={{ $json.payload.number }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "number",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "payload.number"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7b7e92e7-51e6-4922-9ab0-36b4e262467e",
+                    "leftValue": "={{ $json.payload.pull_request.number }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "number",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "payload.pull_request.number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        864,
+        560
+      ],
+      "id": "3b42b111-6f1f-4dd0-ab74-e7031c86ba1f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "47ad3acf-611b-4ae8-b410-9b4156926e75",
+              "name": "number",
+              "value": "={{ $json.payload.issue.number }}",
+              "type": "number"
+            },
+            {
+              "id": "ac8dcc9e-96d1-4c63-af8d-c85759e8f4ea",
+              "name": "name",
+              "value": "={{ $json.repo.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        336
+      ],
+      "id": "65a6e960-ca37-412a-b18a-3f6eb9193c11",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d23c0e1-3afb-48d4-9552-1b67eb2e3a34",
+              "name": "number",
+              "value": "={{ $json.payload.number }}",
+              "type": "number"
+            },
+            {
+              "id": "3da82588-7e9f-4f3e-b66d-84a4c18c6ab3",
+              "name": "name",
+              "value": "={{ $json.repo.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        528
+      ],
+      "id": "ba17ae4a-70d3-4290-ad3e-17ba1292fd47",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b4b5603d-d0c0-4c5b-b542-efb4b8a63027",
+              "name": "name",
+              "value": "={{ $json.repo.name }}",
+              "type": "string"
+            },
+            {
+              "id": "cda5b172-33fd-4088-8606-150e3f719765",
+              "name": "number",
+              "value": "={{ $json.payload.pull_request.number }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        720
+      ],
+      "id": "4e0672ca-1b10-4a31-ac6a-0f39a96b2132",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1312,
+        512
+      ],
+      "id": "317606d9-818a-4b4b-8bb1-78f04253bdd0",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1536,
+        528
+      ],
+      "id": "232e0ad0-f673-442a-acca-f4ad3c79b7a3",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        528
+      ],
+      "id": "f15bd423-2486-4cf1-8216-3893ffa35b50",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $json.name.split(\"/\")[0] }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $json.name.split(\"/\")[1] }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $json.number }}"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1984,
+        624
+      ],
+      "id": "9c8510fd-71db-4265-9101-ff54a936fd07",
+      "name": "Get an issue",
+      "webhookId": "ecdcd2a8-7b19-437b-b5ce-861860c73c34",
+      "credentials": {
+        "githubApi": {
+          "id": "vZfPXgc9Puzt9ht9",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b335feb6-08bf-4aed-b19e-37cd586c7c78",
+              "name": "fields.user",
+              "value": "={{ $json.user.login }}",
+              "type": "string"
+            },
+            {
+              "id": "32093ecc-262b-4246-8f01-0f43f5fd1930",
+              "name": "fields.body",
+              "value": "={{ $json.body }}",
+              "type": "string"
+            },
+            {
+              "id": "c0a278ff-3239-42c2-9a83-12a0a48b590d",
+              "name": "fields.state",
+              "value": "={{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "aec9a9db-5c0f-4698-b1a0-0543eba425a2",
+              "name": "fields.title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "a87dc4c1-44c3-49dc-95d6-f9111bba4063",
+              "name": "source",
+              "value": "Github",
+              "type": "string"
+            },
+            {
+              "id": "be587b60-8000-4481-901e-7c2e5ef5bcfa",
+              "name": "fields.repo_url",
+              "value": "={{ $json.repository_url }}",
+              "type": "string"
+            },
+            {
+              "id": "0e1ce58d-b552-453d-93b0-f25afcba05e8",
+              "name": "fields.merged",
+              "value": "={{ !$json.merged_at.isEmpty() }}",
+              "type": "string"
+            },
+            {
+              "id": "d216758f-d511-4fa7-8cbe-0fecb392ac8a",
+              "name": "fields.pr_url",
+              "value": "={{ $json.html_url }}",
+              "type": "string"
+            },
+            {
+              "id": "c81c3a17-52a9-4a60-9271-2eee452152ee",
+              "name": "type",
+              "value": "={{ $json.type === null ? 'pull_request' : 'git_issue' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1984,
+        432
+      ],
+      "id": "e8528bab-b194-4bfd-8ec3-e6bfe086a4f2",
+      "name": "Edit Github"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        576
+      ],
+      "id": "1b3cc557-33cf-4082-a09d-b573b69c8369",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "21a85a45-e1be-419a-9922-49d606f59fde",
+              "leftValue": "={{ $json.created_at }}",
+              "rightValue": "={{ $now.minus(7, 'days') }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        576
+      ],
+      "id": "e4fdeb57-274b-477a-a045-443a706cbf7e",
+      "name": "from last 7 days"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/users/{{ $json['github handler'] }}/events",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        192,
+        576
+      ],
+      "id": "f9b77d40-dec2-4c69-abe3-46dc2f496c8f",
+      "name": "github user events",
+      "credentials": {
+        "githubApi": {
+          "id": "vZfPXgc9Puzt9ht9",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "93648146-6bde-4f92-8075-5eb1ce902eb4",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "IssueCommentEvent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "201b2e5b-21c5-49ff-a51e-38ab4cce945b",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "IssueComment",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "c7b84e72-1ac2-4dd3-824f-50a12345f3e1",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "PullRequestEvent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "71b812d8-8609-46e2-a898-02bd5d14dbec",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "PullRequestReviewEvent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "b4c02125-05c3-4033-b5a3-66602025ca01",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "PullRequestReviewCommentEvent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        640,
+        576
+      ],
+      "id": "ec0dfdcd-bcc4-4410-9eea-43f6886744d6",
+      "name": "Filter issues and prs"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Edit Github",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get an issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an issue": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "github user events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "from last 7 days": {
+      "main": [
+        [
+          {
+            "node": "Filter issues and prs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "github user events": {
+      "main": [
+        [
+          {
+            "node": "from last 7 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter issues and prs": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5d0995d5-8049-48e6-bcf3-530c62f3a480",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9412c9e3ed775adff5e9c9712ce5ac96eb694dde99f64073652917ae7bb2b3a8"
+  },
+  "id": "r4538oCZ8jcXnSVY",
+  "tags": []
+}
